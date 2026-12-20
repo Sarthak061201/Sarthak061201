@@ -8,7 +8,7 @@
 <g font-family="Arial,sans-serif" fill="#edf6ff">
 <text x="46" y="41" font-size="16" fill="#80eaff" text-anchor="start" font-weight="700">LAST 365 DAYS</text>
 <text x="954" y="41" font-size="17" fill="#adcaea" text-anchor="end" font-weight="400">Through 20 Dec 2026</text>
-<text x="46" y="98" font-size="36" fill="#f1f7ff" text-anchor="start" font-weight="700">39</text>
+<text x="46" y="98" font-size="36" fill="#f1f7ff" text-anchor="start" font-weight="700">45</text>
 <text x="46" y="128" font-size="19" fill="#adcaea" text-anchor="start" font-weight="400">Contributions</text>
 <path d="M249 64v65" stroke="#294162"/>
 <text x="283" y="98" font-size="36" fill="#f1f7ff" text-anchor="start" font-weight="700">19</text>
@@ -32,22 +32,22 @@
 <text x="290" y="305" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">0</text>
 <rect x="338" y="313" width="44" height="3" rx="4" fill="#233a61"/>
 <text x="360" y="305" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">0</text>
-<rect x="408" y="301" width="44" height="15" rx="4" fill="url(#bar)"/>
-<text x="430" y="290" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">2</text>
-<rect x="478" y="240" width="44" height="76" rx="4" fill="url(#bar)"/>
-<text x="500" y="229" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">10</text>
+<rect x="408" y="303" width="44" height="13" rx="4" fill="url(#bar)"/>
+<text x="430" y="292" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">2</text>
+<rect x="478" y="253" width="44" height="63" rx="4" fill="url(#bar)"/>
+<text x="500" y="242" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">10</text>
 <rect x="548" y="313" width="44" height="3" rx="4" fill="#233a61"/>
 <text x="570" y="305" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">0</text>
-<rect x="618" y="308" width="44" height="8" rx="4" fill="url(#bar)"/>
-<text x="640" y="297" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">1</text>
-<rect x="688" y="278" width="44" height="38" rx="4" fill="url(#bar)"/>
-<text x="710" y="267" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">5</text>
-<rect x="758" y="286" width="44" height="30" rx="4" fill="url(#bar)"/>
-<text x="780" y="275" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">4</text>
-<rect x="828" y="240" width="44" height="76" rx="4" fill="url(#bar)"/>
-<text x="850" y="229" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">10</text>
-<rect x="898" y="270" width="44" height="46" rx="4" fill="url(#bar)"/>
-<text x="920" y="259" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">6</text>
+<rect x="618" y="310" width="44" height="6" rx="4" fill="url(#bar)"/>
+<text x="640" y="299" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">1</text>
+<rect x="688" y="284" width="44" height="32" rx="4" fill="url(#bar)"/>
+<text x="710" y="273" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">5</text>
+<rect x="758" y="291" width="44" height="25" rx="4" fill="url(#bar)"/>
+<text x="780" y="280" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">4</text>
+<rect x="828" y="253" width="44" height="63" rx="4" fill="url(#bar)"/>
+<text x="850" y="242" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">10</text>
+<rect x="898" y="240" width="44" height="76" rx="4" fill="url(#bar)"/>
+<text x="920" y="229" font-size="17" fill="#b0daff" text-anchor="middle" font-weight="400">12</text>
 <text x="46" y="341" font-size="16" fill="#adcaea" text-anchor="start" font-weight="400">21 Sep</text>
 <text x="954" y="341" font-size="16" fill="#adcaea" text-anchor="end" font-weight="400">20 Dec</text>
 <text x="46" y="392" font-size="21" fill="#e1eeff" text-anchor="start" font-weight="700">Daily contributions</text>
@@ -422,5 +422,5 @@
 <rect class="day" x="918" y="488" width="13" height="14" rx="3" fill="#1b2e50"><title>2026-12-17 · 0 contributions</title></rect>
 <rect class="day" x="918" y="506" width="13" height="14" rx="3" fill="#375bd4"><title>2026-12-18 · 1 contribution</title></rect>
 <rect class="day" x="918" y="524" width="13" height="14" rx="3" fill="#375bd4"><title>2026-12-19 · 1 contribution</title></rect>
-<rect class="day" x="935" y="416" width="13" height="14" rx="3" fill="#375bd4"><title>2026-12-20 · 1 contribution</title></rect>
+<rect class="day" x="935" y="416" width="13" height="14" rx="3" fill="#86fff6"><title>2026-12-20 · 7 contributions</title></rect>
 </g></svg>
