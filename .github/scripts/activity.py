@@ -1,0 +1,98 @@
+"""Render the public calendar as one self-contained GitHub profile SVG."""
+from datetime import date, timedelta
+from pathlib import Path
+from urllib.request import Request, urlopen
+import re
+
+USER = "Sarthak061201"
+OUTPUT = Path(__file__).resolve().parents[2] / "assets/activity.svg"
+DAY = timedelta(days=1)
+
+
+def calendar(html):
+    # Only read publicly visible counts. Fail closed on an unexpected layout.
+    cells = re.findall(r'<td\b([^>]*\bdata-date="[^"]+"[^>]*)>', html)
+    labels = dict(re.findall(
+        r'<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>\s*(No|[0-9,]+) contributions?\b', html))
+    counts = {}
+    for cell in cells:
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', cell))
+        n = labels[attrs["id"]]
+        counts[date.fromisoformat(attrs["data-date"])] = 0 if n == "No" else int(n.replace(",", ""))
+    if len(counts) < 365 or max(counts) - min(counts) != (len(counts) - 1) * DAY:
+        raise ValueError("Incomplete public GitHub calendar. Keeping previous SVG.")
+    return sorted(counts.items())[-365:]
+
+
+def streaks(numbers):
+    best = run = 0
+    for n in numbers:
+        run = run + 1 if n else 0
+        best = max(best, run)
+    return run, best
+
+
+def render(days):
+    values = [n for _, n in days]
+    current, best = streaks(values)
+    weekly = [sum(values[i:i+7]) for i in range(len(days)-91, len(days), 7)]
+    svg = ['''<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="568" viewBox="0 0 1000 568">
+<title>GitHub contribution history for Sarthak Ramraje</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#070f20"/><stop offset="1" stop-color="#0c1942"/></linearGradient>
+ <linearGradient id="bar" x2="0" y2="1"><stop stop-color="#78ecff"/><stop offset="1" stop-color="#5170fa"/></linearGradient>
+</defs>
+<rect width="1000" height="568" rx="22" fill="url(#bg)"/>
+<g font-family="Arial,sans-serif" fill="#edf6ff">''']
+    add = svg.append
+
+    def text(x, y, label, size=18, color="#adcaea", anchor="start", weight=400):
+        add(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" text-anchor="{anchor}" font-weight="{weight}">{label}</text>')
+
+    end = days[-1][0]
+    text(46, 41, "LAST 365 DAYS", 16, "#80eaff", weight=700)
+    text(954, 41, end.strftime("Through %d %b %Y"), 17, anchor="end")
+    for i, (n, label) in enumerate([(sum(values), "Contributions"), (sum(bool(n) for n in values), "Active days"),
+                                     (current, "Current streak"), (best, "Best streak")]):
+        x = 46 + i * 237
+        if i:
+            add(f'<path d="M{x-34} 64v65" stroke="#294162"/>')
+        text(x, 98, f"{n:,}" + (" day" + ("s" if n != 1 else "") if i >= 2 else ""), 36, "#f1f7ff", weight=700)
+        text(x, 128, label, 19)
+    add('<path d="M46 158H954" stroke="#294162"/>')
+    text(46, 194, "Weekly contributions", 21, "#e1eeff", weight=700)
+    text(954, 194, "Last 13 weeks", 17, anchor="end")
+    for i, total in enumerate(weekly):
+        x = 80 + i*70
+        h = round(76 * total / max(1, max(weekly)))
+        fill = 'url(#bar)' if total else '#233a61'
+        add(f'<rect x="{x-22}" y="{316-max(3,h)}" width="44" height="{max(3,h)}" rx="4" fill="{fill}"/>')
+        text(x, 305-h, total, 17, "#b0daff", "middle")
+    text(46, 341, days[-91][0].strftime("%d %b"), 16)
+    text(954, 341, end.strftime("%d %b"), 16, anchor="end")
+    text(46, 392, "Daily contributions", 21, "#e1eeff", weight=700)
+    palette = ["#1b2e50", "#375bd4", "#498fff", "#53cdfe", "#86fff6"]
+    text(777, 392, "Less", 16)
+    text(954, 392, "More", 16, anchor="end")
+    for k, colour in enumerate(palette):
+        add(f'<rect x="{823+k*17}" y="380" width="13" height="13" rx="3" fill="{colour}"/>')
+
+    # Match the Sunday-first GitHub grid. Its first and last weeks may be partial.
+    offset = (days[0][0].weekday()+1) % 7
+    peak = max(1, max(values))
+    for i, (d, count) in enumerate(days):
+        col, row = divmod(i+offset, 7)
+        level = 0 if not count else 1+(4*count-1)//peak
+        x, y = 51+17*col, 416+18*row
+        add(f'<rect class="day" x="{x}" y="{y}" width="13" height="14" rx="3" fill="{palette[level]}"><title>{d.isoformat()} · {count} contribution{"s" if count != 1 else ""}</title></rect>')
+
+    add('</g></svg>')
+    return '\n'.join(svg)
+
+
+if __name__ == "__main__":
+    request = Request(f"https://github.com/users/{USER}/contributions",
+                      headers={"Accept-Language":"en-US", "User-Agent":"GitHub-profile-calendar/1.0"})
+    with urlopen(request, timeout=30) as response:
+        data = calendar(response.read().decode())
+    OUTPUT.write_text(render(data), encoding="utf-8")
