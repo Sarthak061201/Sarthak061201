@@ -86,6 +86,46 @@ def render(days):
         x, y = 51+17*col, 416+18*row
         add(f'<rect class="day" x="{x}" y="{y}" width="13" height="14" rx="3" fill="{palette[level]}"><title>{d.isoformat()} · {count} contribution{"s" if count != 1 else ""}</title></rect>')
 
+    # Visit each active tile once, travelling one grid step at a time.
+    route = [(-1, 3)]
+    row = 3
+    for col in range(53):
+        rows = [r for r in range(7) if 0 <= 7*col+r-offset < len(values)
+                and values[7*col+r-offset]]
+        if not rows:
+            rows = [(2, 2, 3, 4, 4, 3)[col % 6]]
+        if abs(row-rows[-1]) < abs(row-rows[0]):
+            rows.reverse()
+        route.append((col, row))
+        for target in rows:
+            while row != target:
+                row += 1 if target > row else -1
+                route.append((col, row))
+    route.extend((col, row) for col in range(53, 69))
+    steps = len(route)-1
+    tick = max(.075, 15/steps)
+    duration = tick*steps
+    frames = []
+    for i, (col, row) in enumerate(route):
+        x, y = 51+17*col, 416+18*row
+        frames.append(f'{100*i/steps:.4f}%{{transform:translate({x}px,{y}px)}}')
+    add('<style>@keyframes glide{' + ''.join(frames) + '}'
+        '@media(prefers-reduced-motion:reduce){.snake,.eaten{display:none}}</style>')
+    for i, n in enumerate(values):
+        if n:
+            col, row = divmod(i+offset, 7)
+            hit = 100*route.index((col, row))/steps
+            add(f'<style>@keyframes tile{i}{{0%,{hit:.4f}%{{opacity:0}}{hit+.05:.4f}%,96%{{opacity:1}}100%{{opacity:0}}}}</style>')
+            add(f'<rect class="eaten" x="{51+17*col}" y="{416+18*row}" width="13" height="14" rx="3" fill="{palette[0]}" opacity="0" style="animation:tile{i} {duration}s linear {-10*tick:.5f}s infinite"/>')
+    add('<clipPath id="grid"><rect x="49" y="414" width="901" height="126"/></clipPath><g class="snake" clip-path="url(#grid)">')
+    colours = ['#ffdb81','#a4fffa','#6deaff','#49c9ff','#51a4ff','#798aff','#9181ed','#7866d1']
+    for j in reversed(range(len(colours))):
+        add(f'<g style="animation:glide {duration}s linear {(j-10)*tick:.5f}s infinite">')
+        add(f'<rect x="-1" y="-1" width="15" height="16" rx="5" fill="{colours[j]}"/>')
+        if j == 0:
+            add('<path d="M9 2v3m0 3v3" stroke="#0c1942" stroke-width="2.5" stroke-linecap="round"/>')
+        add('</g>')
+    add('</g>')
     add('</g></svg>')
     return '\n'.join(svg)
 
