@@ -79,6 +79,11 @@ def render(days):
 
     # Match the Sunday-first GitHub grid. Its first and last weeks may be partial.
     offset = (days[0][0].weekday()+1) % 7
+    record, when = max((n, d) for d, n in days)
+    label = f"Daily high: {record:,} contribution{'s' if record != 1 else ''}"
+    if record:
+        label += when.strftime(" · %d %b %Y")
+    text(500, 392, label, 18, "#ffdb81", "middle", 700)
     peak = max(1, max(values))
     for i, (d, count) in enumerate(days):
         col, row = divmod(i+offset, 7)
@@ -101,7 +106,8 @@ def render(days):
             while row != target:
                 row += 1 if target > row else -1
                 route.append((col, row))
-    route.extend((col, row) for col in range(53, 69))
+    meals = sorted(route.index(divmod(i+offset, 7)) for i,n in enumerate(values) if n)
+    route.extend((col, row) for col in range(53, 69 + len(meals)))
     steps = len(route)-1
     tick = max(.075, 15/steps)
     duration = tick*steps
@@ -119,9 +125,17 @@ def render(days):
             add(f'<rect class="eaten" x="{51+17*col}" y="{416+18*row}" width="13" height="14" rx="3" fill="{palette[0]}" opacity="0" style="animation:tile{i} {duration}s linear {-10*tick:.5f}s infinite"/>')
     add('<clipPath id="grid"><rect x="49" y="414" width="901" height="126"/></clipPath><g class="snake" clip-path="url(#grid)">')
     colours = ['#ffdb81','#a4fffa','#6deaff','#49c9ff','#51a4ff','#798aff','#9181ed','#7866d1']
-    for j in reversed(range(len(colours))):
-        add(f'<g style="animation:glide {duration}s linear {(j-10)*tick:.5f}s infinite">')
-        add(f'<rect x="-1" y="-1" width="15" height="16" rx="5" fill="{colours[j]}"/>')
+    # Reveal one new segment at the tail on each tile hit.
+    start = 4
+    for j in reversed(range(start + len(meals))):
+        grow = ''
+        if j >= start:
+            at = 100 * meals[j-start] / steps
+            add(f'<style>@keyframes grow{j}{{0%,{at-.01:.5f}%{{opacity:0}}{at:.5f}%,100%{{opacity:1}}}}</style>')
+            grow = f',grow{j} {duration}s linear {-10*tick:.5f}s infinite'
+        colour = colours[j] if j < len(colours) else colours[4+j%4]
+        add(f'<g style="animation:glide {duration}s linear {(j-10-steps)*tick:.5f}s infinite{grow}">')
+        add(f'<rect x="-1" y="-1" width="15" height="16" rx="5" fill="{colour}"/>')
         if j == 0:
             add('<path d="M9 2v3m0 3v3" stroke="#0c1942" stroke-width="2.5" stroke-linecap="round"/>')
         add('</g>')
